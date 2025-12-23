@@ -183,6 +183,12 @@ export const translations = {
     available: 'Available',
     sold: 'Sold',
     admin: 'Admin',
+    hidden: 'Hidden',
+    hiddenProducts: 'Hidden',
+    hideProduct: 'Hide Product',
+    unhideProduct: 'Show Product',
+    productHidden: 'Product hidden from marketplace',
+    productUnhidden: 'Product visible on marketplace',
   },
   sq: {
     // Header
@@ -366,6 +372,12 @@ export const translations = {
     available: 'I Disponueshëm',
     sold: 'I Shitur',
     admin: 'Admin',
+    hidden: 'I Fshehur',
+    hiddenProducts: 'Të Fshehura',
+    hideProduct: 'Fsheh Produktin',
+    unhideProduct: 'Shfaq Produktin',
+    productHidden: 'Produkti u fsheh nga tregu',
+    productUnhidden: 'Produkti është i dukshëm në treg',
   },
 } as const;
 
