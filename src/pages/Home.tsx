@@ -4,6 +4,7 @@ import { Layout } from '@/components/layout/Layout';
 import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
 import { InventoryCard } from '@/components/marketplace/InventoryCard';
+import { AdBanner, NativeAdCard } from '@/components/marketplace/AdBanner';
 import { mockProducts } from '@/data/mockData';
 import { useLanguage } from '@/i18n/LanguageContext';
 
@@ -130,6 +131,11 @@ const Home = () => {
           </div>
         </section>
 
+        {/* Ad Banner - After How It Works */}
+        <div className="container mx-auto py-6">
+          <AdBanner variant="horizontal" />
+        </div>
+
         {/* Categories */}
         <section className="py-16 md:py-24 bg-muted border-b-2 border-foreground">
           <div className="container mx-auto">
@@ -180,10 +186,22 @@ const Home = () => {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {featuredProducts.map((product) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+              {featuredProducts.slice(0, 2).map((product) => (
                 <InventoryCard key={product.id} product={product} />
               ))}
+              
+              {/* Native Ad Card - Blends with products */}
+              <NativeAdCard className="hidden lg:block" />
+              
+              {featuredProducts.slice(2, 4).map((product) => (
+                <InventoryCard key={product.id} product={product} />
+              ))}
+            </div>
+            
+            {/* Mobile/Tablet inline ad */}
+            <div className="mt-6 lg:hidden">
+              <AdBanner variant="inline" />
             </div>
           </div>
         </section>
@@ -213,6 +231,11 @@ const Home = () => {
             </div>
           </div>
         </section>
+
+        {/* Ad Banner - Before CTA */}
+        <div className="container mx-auto py-8 border-b-2 border-foreground">
+          <AdBanner variant="inline" />
+        </div>
 
         {/* CTA Section */}
         <section className="py-16 md:py-24 bg-foreground text-background">
