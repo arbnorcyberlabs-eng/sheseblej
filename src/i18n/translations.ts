@@ -189,6 +189,24 @@ export const translations = {
     unhideProduct: 'Show Product',
     productHidden: 'Product hidden from marketplace',
     productUnhidden: 'Product visible on marketplace',
+    
+    // Profile Page
+    memberSince: 'Member since',
+    positiveReviews: 'positive reviews',
+    editProfile: 'Edit Profile',
+    total: 'Total',
+    earned: 'Earned',
+    activeListingsTitle: 'Active Listings',
+    newListing: 'New Listing',
+    noActiveListings: 'No active listings',
+    hiddenListingsTitle: 'Hidden Listings',
+    soldItemsTitle: 'Sold Items',
+    listingsBy: 'Listings by',
+    noItemsForSale: 'This user has no items for sale right now.',
+    deleteListing: 'Delete Listing',
+    deleteListingConfirm: 'Are you sure you want to delete this listing? This action cannot be undone.',
+    itemMarkedAsSold: 'Item marked as sold!',
+    listingDeleted: 'Listing deleted',
   },
   sq: {
     // Header
@@ -378,6 +396,24 @@ export const translations = {
     unhideProduct: 'Shfaq Produktin',
     productHidden: 'Produkti u fsheh nga tregu',
     productUnhidden: 'Produkti është i dukshëm në treg',
+    
+    // Profile Page
+    memberSince: 'Anëtar që nga',
+    positiveReviews: 'vlerësime pozitive',
+    editProfile: 'Ndrysho Profilin',
+    total: 'Totali',
+    earned: 'Fituar',
+    activeListingsTitle: 'Listimet Aktive',
+    newListing: 'Listim i Ri',
+    noActiveListings: 'Nuk ka listime aktive',
+    hiddenListingsTitle: 'Listimet e Fshehura',
+    soldItemsTitle: 'Artikujt e Shitur',
+    listingsBy: 'Listimet nga',
+    noItemsForSale: 'Ky përdorues nuk ka artikuj për shitje tani.',
+    deleteListing: 'Fshi Listimin',
+    deleteListingConfirm: 'Jeni i sigurt që dëshironi të fshini këtë listim? Ky veprim nuk mund të zhbëhet.',
+    itemMarkedAsSold: 'Artikulli u shënua si i shitur!',
+    listingDeleted: 'Listimi u fshi',
   },
 } as const;
 
