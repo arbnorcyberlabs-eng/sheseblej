@@ -207,6 +207,13 @@ export const translations = {
     deleteListingConfirm: 'Are you sure you want to delete this listing? This action cannot be undone.',
     itemMarkedAsSold: 'Item marked as sold!',
     listingDeleted: 'Listing deleted',
+    atLeastOneImage: 'At least one image is required',
+    imageTooLarge: 'Image is too large (max 10MB)',
+    mainImageSet: 'Main image updated',
+    productImages: 'Product Images',
+    addImages: 'Add Images',
+    setAsMain: 'Set as main',
+    removeImage: 'Remove',
   },
   sq: {
     // Header
@@ -414,6 +421,13 @@ export const translations = {
     deleteListingConfirm: 'Jeni i sigurt që dëshironi të fshini këtë listim? Ky veprim nuk mund të zhbëhet.',
     itemMarkedAsSold: 'Artikulli u shënua si i shitur!',
     listingDeleted: 'Listimi u fshi',
+    atLeastOneImage: 'Kërkohet të paktën një imazh',
+    imageTooLarge: 'Imazhi është shumë i madh (max 10MB)',
+    mainImageSet: 'Imazhi kryesor u përditësua',
+    productImages: 'Imazhet e Produktit',
+    addImages: 'Shto Imazhe',
+    setAsMain: 'Vendos si kryesor',
+    removeImage: 'Hiq',
   },
 } as const;
 
