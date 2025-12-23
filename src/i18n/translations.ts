@@ -10,7 +10,7 @@ export const translations = {
     // Home Hero
     localMarketplace: 'Local Marketplace',
     heroTitle: "One man's trash is another man's",
-    heroTitleHighlight: 'treasure',
+    heroTitleHighlight: 'treasure - Tiki 44 gango',
     heroDescription: 'Buy and sell second-hand items in your local community. No fees. No shipping. Just neighbors helping neighbors.',
     browseItems: 'Browse Items',
     startSelling: 'Start Selling',
@@ -150,7 +150,7 @@ export const translations = {
     // Home Hero
     localMarketplace: 'Tregu Lokal',
     heroTitle: 'Mbeturina e një njeriu është thesari i',
-    heroTitleHighlight: 'tjetrit',
+    heroTitleHighlight: 'tjetrit - Tiki 44 gango',
     heroDescription: 'Bli dhe shit artikuj të përdorur në komunitetin tënd lokal. Pa tarifa. Pa transport. Vetëm fqinjë që ndihmojnë fqinjët.',
     browseItems: 'Shfletoni Artikujt',
     startSelling: 'Fillo të Shesësh',
