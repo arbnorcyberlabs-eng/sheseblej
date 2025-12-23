@@ -25,6 +25,8 @@ import {
   Save,
   ImagePlus,
   Star,
+  Lock,
+  UserCog,
 } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { toast } from 'sonner';
@@ -49,8 +51,21 @@ const Profile = () => {
   );
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editProfileDialogOpen, setEditProfileDialogOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState<string | null>(null);
   const [productToEdit, setProductToEdit] = useState<Product | null>(null);
+  
+  // User profile state (mutable for demo)
+  const [userName, setUserName] = useState(currentUser.name);
+  
+  // Edit profile form state
+  const [profileForm, setProfileForm] = useState({
+    name: '',
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [passwordError, setPasswordError] = useState('');
   
   // Edit form state
   const [editForm, setEditForm] = useState<{
@@ -170,6 +185,50 @@ const Profile = () => {
     toast.success(t('mainImageSet'));
   };
 
+  // Profile editing handlers
+  const handleOpenEditProfile = () => {
+    setProfileForm({
+      name: userName,
+      currentPassword: '',
+      newPassword: '',
+      confirmPassword: '',
+    });
+    setPasswordError('');
+    setEditProfileDialogOpen(true);
+  };
+
+  const handleSaveProfile = () => {
+    // Validate name
+    if (!profileForm.name.trim()) {
+      toast.error(t('nameRequired'));
+      return;
+    }
+
+    // Validate password if user is trying to change it
+    if (profileForm.newPassword || profileForm.confirmPassword || profileForm.currentPassword) {
+      if (!profileForm.currentPassword) {
+        setPasswordError(t('currentPasswordRequired'));
+        return;
+      }
+      if (profileForm.newPassword.length < 6) {
+        setPasswordError(t('passwordTooShort'));
+        return;
+      }
+      if (profileForm.newPassword !== profileForm.confirmPassword) {
+        setPasswordError(t('passwordsDoNotMatch'));
+        return;
+      }
+      // In a real app, verify current password with backend
+      // For demo, we'll just show success
+      toast.success(t('passwordChanged'));
+    }
+
+    // Update name
+    setUserName(profileForm.name);
+    toast.success(t('profileUpdated'));
+    setEditProfileDialogOpen(false);
+  };
+
   const handleDelete = () => {
     if (productToDelete) {
       setUserProducts(prev => prev.filter(p => p.id !== productToDelete));
@@ -270,7 +329,7 @@ const Profile = () => {
 
             {/* Info */}
             <div className="flex-1">
-              <h1 className="text-2xl font-bold mb-2">{currentUser.name}</h1>
+              <h1 className="text-2xl font-bold mb-2">{userName}</h1>
               <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                 <span className="flex items-center gap-1">
                   <MapPin className="w-4 h-4" />
@@ -289,7 +348,7 @@ const Profile = () => {
 
             {/* Actions */}
             {isOwner && (
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" onClick={handleOpenEditProfile}>
                 <Edit className="w-4 h-4" />
                 {t('editProfile')}
               </Button>
@@ -613,6 +672,103 @@ const Profile = () => {
                   {t('cancel')}
                 </Button>
                 <Button variant="safety" onClick={handleSaveEdit}>
+                  <Save className="w-4 h-4" />
+                  {t('saveChanges')}
+                </Button>
+              </div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+
+        {/* Edit Profile Dialog */}
+        <Dialog.Root open={editProfileDialogOpen} onOpenChange={setEditProfileDialogOpen}>
+          <Dialog.Portal>
+            <Dialog.Overlay className="fixed inset-0 bg-foreground/50 z-50" />
+            <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-background border-2 border-foreground p-6 z-50 w-full max-w-md shadow-industrial-lg max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center justify-between mb-4">
+                <Dialog.Title className="text-xl font-bold flex items-center gap-2">
+                  <UserCog className="w-5 h-5" />
+                  {t('editProfileTitle')}
+                </Dialog.Title>
+                <Button variant="ghost" size="sm" onClick={() => setEditProfileDialogOpen(false)}>
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+              
+              <div className="space-y-6">
+                {/* Personal Information Section */}
+                <div>
+                  <h3 className="text-sm font-mono uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-2">
+                    <User className="w-4 h-4" />
+                    {t('personalInfo')}
+                  </h3>
+                  <div>
+                    <Label>{t('name')}</Label>
+                    <Input
+                      value={profileForm.name}
+                      onChange={(e) => setProfileForm(prev => ({ ...prev, name: e.target.value }))}
+                      placeholder={t('name')}
+                    />
+                  </div>
+                </div>
+
+                {/* Change Password Section */}
+                <div className="pt-4 border-t-2 border-muted">
+                  <h3 className="text-sm font-mono uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-2">
+                    <Lock className="w-4 h-4" />
+                    {t('changePassword')}
+                  </h3>
+                  <p className="text-xs text-muted-foreground mb-3">{t('leaveBlankPassword')}</p>
+                  
+                  <div className="space-y-3">
+                    <div>
+                      <Label>{t('currentPassword')}</Label>
+                      <Input
+                        type="password"
+                        value={profileForm.currentPassword}
+                        onChange={(e) => {
+                          setProfileForm(prev => ({ ...prev, currentPassword: e.target.value }));
+                          setPasswordError('');
+                        }}
+                        placeholder="••••••••"
+                      />
+                    </div>
+                    <div>
+                      <Label>{t('newPassword')}</Label>
+                      <Input
+                        type="password"
+                        value={profileForm.newPassword}
+                        onChange={(e) => {
+                          setProfileForm(prev => ({ ...prev, newPassword: e.target.value }));
+                          setPasswordError('');
+                        }}
+                        placeholder="••••••••"
+                      />
+                    </div>
+                    <div>
+                      <Label>{t('confirmPassword')}</Label>
+                      <Input
+                        type="password"
+                        value={profileForm.confirmPassword}
+                        onChange={(e) => {
+                          setProfileForm(prev => ({ ...prev, confirmPassword: e.target.value }));
+                          setPasswordError('');
+                        }}
+                        placeholder="••••••••"
+                      />
+                    </div>
+                    {passwordError && (
+                      <p className="text-sm text-destructive">{passwordError}</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+              
+              <div className="flex gap-3 justify-end mt-6">
+                <Button variant="outline" onClick={() => setEditProfileDialogOpen(false)}>
+                  {t('cancel')}
+                </Button>
+                <Button variant="safety" onClick={handleSaveProfile}>
                   <Save className="w-4 h-4" />
                   {t('saveChanges')}
                 </Button>

@@ -214,6 +214,21 @@ export const translations = {
     addImages: 'Add Images',
     setAsMain: 'Set as main',
     removeImage: 'Remove',
+    
+    // Edit Profile
+    editProfileTitle: 'Edit Profile',
+    personalInfo: 'Personal Information',
+    changePassword: 'Change Password',
+    currentPassword: 'Current Password',
+    newPassword: 'New Password',
+    confirmPassword: 'Confirm New Password',
+    nameRequired: 'Name is required',
+    currentPasswordRequired: 'Current password is required',
+    passwordTooShort: 'Password must be at least 6 characters',
+    passwordsDoNotMatch: 'Passwords do not match',
+    passwordChanged: 'Password changed successfully!',
+    profileUpdated: 'Profile updated successfully!',
+    leaveBlankPassword: 'Leave blank to keep current password',
   },
   sq: {
     // Header
@@ -428,6 +443,21 @@ export const translations = {
     addImages: 'Shto Imazhe',
     setAsMain: 'Vendos si kryesor',
     removeImage: 'Hiq',
+    
+    // Edit Profile
+    editProfileTitle: 'Ndrysho Profilin',
+    personalInfo: 'Informacioni Personal',
+    changePassword: 'Ndrysho Fjalëkalimin',
+    currentPassword: 'Fjalëkalimi Aktual',
+    newPassword: 'Fjalëkalimi i Ri',
+    confirmPassword: 'Konfirmo Fjalëkalimin e Ri',
+    nameRequired: 'Emri kërkohet',
+    currentPasswordRequired: 'Fjalëkalimi aktual kërkohet',
+    passwordTooShort: 'Fjalëkalimi duhet të ketë të paktën 6 karaktere',
+    passwordsDoNotMatch: 'Fjalëkalimet nuk përputhen',
+    passwordChanged: 'Fjalëkalimi u ndryshua me sukses!',
+    profileUpdated: 'Profili u përditësua me sukses!',
+    leaveBlankPassword: 'Lini bosh për të mbajtur fjalëkalimin aktual',
   },
 } as const;
 
