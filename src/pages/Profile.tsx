@@ -53,8 +53,10 @@ const Profile = () => {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editProfileDialogOpen, setEditProfileDialogOpen] = useState(false);
+  const [soldDialogOpen, setSoldDialogOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState<string | null>(null);
   const [productToEdit, setProductToEdit] = useState<Product | null>(null);
+  const [productToMarkSold, setProductToMarkSold] = useState<string | null>(null);
   
   // User profile state (mutable for demo)
   const [userName, setUserName] = useState(currentUser.name);
@@ -96,13 +98,31 @@ const Profile = () => {
   const hiddenListings = userProducts.filter(p => p.isHidden);
   const soldListings = userProducts.filter(p => p.status === 'sold');
 
-  const handleMarkAsSold = (productId: string) => {
+  const openSoldDialog = (productId: string) => {
+    setProductToMarkSold(productId);
+    setSoldDialogOpen(true);
+  };
+
+  const handleMarkAsSold = () => {
+    if (productToMarkSold) {
+      setUserProducts(prev =>
+        prev.map(p =>
+          p.id === productToMarkSold ? { ...p, status: 'sold' as const } : p
+        )
+      );
+      toast.success(t('itemMarkedAsSold'));
+      setProductToMarkSold(null);
+      setSoldDialogOpen(false);
+    }
+  };
+
+  const handleUnmarkSold = (productId: string) => {
     setUserProducts(prev =>
       prev.map(p =>
-        p.id === productId ? { ...p, status: 'sold' as const } : p
+        p.id === productId ? { ...p, status: 'available' as const } : p
       )
     );
-    toast.success(t('itemMarkedAsSold'));
+    toast.success(t('itemUnmarkedAsSold'));
   };
 
   const handleToggleHide = (productId: string) => {
@@ -327,7 +347,7 @@ const Profile = () => {
             <Button
               variant="signal"
               size="sm"
-              onClick={() => handleMarkAsSold(product.id)}
+              onClick={() => openSoldDialog(product.id)}
             >
               <CheckCircle className="w-4 h-4" />
               <span className="hidden sm:inline">{t('sold')}</span>
@@ -494,10 +514,52 @@ const Profile = () => {
             {soldListings.length > 0 && (
               <section>
                 <h2 className="text-xl font-bold mb-4 text-muted-foreground">{t('soldItemsTitle')}</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {soldListings.map(product => (
-                    <InventoryCard key={product.id} product={product} />
-                  ))}
+                <div className="industrial-card overflow-hidden">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="bg-muted border-b-2 border-foreground">
+                        <th className="text-left p-3 font-mono text-xs uppercase tracking-wider">{t('item')}</th>
+                        <th className="text-left p-3 font-mono text-xs uppercase tracking-wider hidden sm:table-cell">{t('price')}</th>
+                        <th className="text-right p-3 font-mono text-xs uppercase tracking-wider">{t('actions')}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y-2 divide-foreground">
+                      {soldListings.map(product => (
+                        <tr key={product.id} className="hover:bg-muted/50 opacity-60">
+                          <td className="p-3">
+                            <div className="flex items-center gap-3">
+                              <div className="w-12 h-12 border-2 border-foreground overflow-hidden flex-shrink-0 relative">
+                                <img src={product.images[0]} alt="" className="w-full h-full object-cover" />
+                                <div className="absolute inset-0 bg-foreground/60 flex items-center justify-center">
+                                  <CheckCircle className="w-4 h-4 text-background" />
+                                </div>
+                              </div>
+                              <div className="min-w-0">
+                                <Link to={`/product/${product.id}`} className="font-medium hover:text-primary truncate block">
+                                  {product.title}
+                                </Link>
+                                <p className="text-xs text-muted-foreground sm:hidden font-mono">${product.price}</p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="p-3 font-mono font-bold hidden sm:table-cell">${product.price}</td>
+                          <td className="p-3">
+                            <div className="flex items-center justify-end gap-2">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleUnmarkSold(product.id)}
+                                title={t('unmarkAsSold')}
+                              >
+                                <X className="w-4 h-4" />
+                                <span className="hidden sm:inline">{t('unmarkAsSold')}</span>
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </section>
             )}
@@ -519,6 +581,28 @@ const Profile = () => {
             )}
           </section>
         )}
+
+        {/* Mark as Sold Confirmation Dialog */}
+        <Dialog.Root open={soldDialogOpen} onOpenChange={setSoldDialogOpen}>
+          <Dialog.Portal>
+            <Dialog.Overlay className="fixed inset-0 bg-foreground/50 z-50" />
+            <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-background border-2 border-foreground p-6 z-50 w-full max-w-md shadow-industrial-lg">
+              <Dialog.Title className="text-xl font-bold mb-2">{t('markAsSoldTitle')}</Dialog.Title>
+              <Dialog.Description className="text-muted-foreground mb-6">
+                {t('markAsSoldConfirm')}
+              </Dialog.Description>
+              <div className="flex gap-3 justify-end">
+                <Button variant="outline" onClick={() => setSoldDialogOpen(false)}>
+                  {t('cancel')}
+                </Button>
+                <Button variant="signal" onClick={handleMarkAsSold}>
+                  <CheckCircle className="w-4 h-4" />
+                  {t('confirmSold')}
+                </Button>
+              </div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
 
         {/* Delete Confirmation Dialog */}
         <Dialog.Root open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
