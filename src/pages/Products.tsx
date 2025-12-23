@@ -9,8 +9,10 @@ import { MobileFiltersDialog } from '@/components/marketplace/MobileFiltersDialo
 import { EmptyState } from '@/components/marketplace/EmptyState';
 import { mockProducts } from '@/data/mockData';
 import { FilterParams } from '@/types/marketplace';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 const Products = () => {
+  const { t } = useLanguage();
   const [searchParams] = useSearchParams();
   const query = searchParams.get('q') || '';
   const categoryParam = searchParams.get('category') || '';
@@ -83,7 +85,7 @@ const Products = () => {
           {/* Mobile Filter Button */}
           <div className="md:hidden mb-4 flex items-center justify-between">
             <p className="text-sm text-muted-foreground font-mono">
-              {filteredProducts.length} item{filteredProducts.length !== 1 ? 's' : ''}
+              {filteredProducts.length} {filteredProducts.length !== 1 ? t('items') : t('item')}
             </p>
             <MobileFiltersDialog
               filters={filters}
@@ -109,11 +111,11 @@ const Products = () => {
               {/* Results Header */}
               <div className="hidden md:flex items-center justify-between mb-4 pb-3 border-b-2 border-foreground">
                 <p className="text-sm text-muted-foreground font-mono">
-                  {filteredProducts.length} item{filteredProducts.length !== 1 ? 's' : ''} found
+                  {filteredProducts.length} {t('itemsFound')}
                 </p>
                 {query && (
                   <p className="text-sm font-mono">
-                    Results for: <span className="font-bold">"{query}"</span>
+                    {t('resultsFor')}: <span className="font-bold">"{query}"</span>
                   </p>
                 )}
               </div>
@@ -133,7 +135,7 @@ const Products = () => {
               {filteredProducts.length > 0 && filteredProducts.length >= 8 && (
                 <div className="mt-8 text-center">
                   <button className="font-mono text-sm text-muted-foreground hover:text-foreground underline">
-                    Load more items...
+                    {t('loadMore')}
                   </button>
                 </div>
               )}
