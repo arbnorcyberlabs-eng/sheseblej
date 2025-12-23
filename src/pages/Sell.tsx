@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
-import { CATEGORIES, CONDITIONS } from '@/types/marketplace';
+import { CATEGORIES } from '@/types/marketplace';
 import { Upload, X, Sparkles, Camera, MapPin } from 'lucide-react';
 import { toast } from 'sonner';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 const Sell = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   const [formData, setFormData] = useState({
@@ -45,7 +47,7 @@ const Sell = () => {
 
   const generateDescription = () => {
     if (!formData.title) {
-      toast.error('Please enter a title first');
+      toast.error(t('pleaseEnterTitle'));
       return;
     }
     
@@ -54,7 +56,7 @@ const Sell = () => {
     } Contact me for more details about condition and pickup arrangements.`;
     
     setFormData(prev => ({ ...prev, description: generated }));
-    toast.success('Description generated!');
+    toast.success(t('descriptionGenerated'));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -62,7 +64,7 @@ const Sell = () => {
     
     // Basic validation
     if (!formData.title || !formData.category || !formData.price || !formData.condition) {
-      toast.error('Please fill in all required fields');
+      toast.error(t('pleaseFillRequired'));
       return;
     }
 
@@ -71,30 +73,53 @@ const Sell = () => {
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 1500));
 
-    toast.success('Listing created successfully!');
+    toast.success(t('listingCreated'));
     navigate('/');
     
     setIsSubmitting(false);
   };
 
+  // Get translated category name
+  const getCategoryName = (categoryId: string) => {
+    const categoryMap: Record<string, string> = {
+      electronics: t('electronics'),
+      furniture: t('furniture'),
+      clothing: t('clothing'),
+      books: t('books'),
+      sports: t('sports'),
+      other: t('other'),
+      vehicles: 'Vehicles',
+      home: 'Home & Garden',
+    };
+    return categoryMap[categoryId] || categoryId;
+  };
+
+  // Translated conditions
+  const translatedConditions = [
+    { value: 'like-new', label: t('likeNew'), description: t('likeNewDesc') },
+    { value: 'good', label: t('good'), description: t('goodDesc') },
+    { value: 'fair', label: t('fair'), description: t('fairDesc') },
+    { value: 'salvage', label: t('salvage'), description: t('salvageDesc') },
+  ];
+
   return (
     <Layout>
       <div className="container mx-auto py-8 max-w-3xl">
-        <h1 className="text-3xl font-bold mb-2">Post a New Item</h1>
-        <p className="text-muted-foreground mb-8">Fill out the form below to list your item for sale.</p>
+        <h1 className="text-3xl font-bold mb-2">{t('postNewItem')}</h1>
+        <p className="text-muted-foreground mb-8">{t('fillFormToList')}</p>
 
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Basic Info Section */}
           <section className="industrial-card p-6">
             <h2 className="font-mono text-xs uppercase tracking-wider text-muted-foreground mb-4 pb-2 border-b-2 border-foreground">
-              Basic Information
+              {t('basicInformation')}
             </h2>
             
             <div className="space-y-4">
               {/* Title */}
               <div>
                 <label htmlFor="title" className="block font-mono text-xs uppercase tracking-wider mb-2">
-                  Title <span className="text-destructive">*</span>
+                  {t('title')} <span className="text-destructive">*</span>
                 </label>
                 <input
                   type="text"
@@ -102,7 +127,7 @@ const Sell = () => {
                   name="title"
                   value={formData.title}
                   onChange={handleInputChange}
-                  placeholder="e.g. 'Vintage Wooden Chair'"
+                  placeholder={t('titlePlaceholder')}
                   className="input-industrial"
                   required
                 />
@@ -112,7 +137,7 @@ const Sell = () => {
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="category" className="block font-mono text-xs uppercase tracking-wider mb-2">
-                    Category <span className="text-destructive">*</span>
+                    {t('category')} <span className="text-destructive">*</span>
                   </label>
                   <select
                     id="category"
@@ -122,16 +147,16 @@ const Sell = () => {
                     className="input-industrial"
                     required
                   >
-                    <option value="">Select category...</option>
+                    <option value="">{t('selectCategory')}</option>
                     {CATEGORIES.map(cat => (
-                      <option key={cat.id} value={cat.id}>{cat.name}</option>
+                      <option key={cat.id} value={cat.id}>{getCategoryName(cat.id)}</option>
                     ))}
                   </select>
                 </div>
 
                 <div>
                   <label htmlFor="condition" className="block font-mono text-xs uppercase tracking-wider mb-2">
-                    Condition <span className="text-destructive">*</span>
+                    {t('condition')} <span className="text-destructive">*</span>
                   </label>
                   <select
                     id="condition"
@@ -141,8 +166,8 @@ const Sell = () => {
                     className="input-industrial"
                     required
                   >
-                    <option value="">Select condition...</option>
-                    {CONDITIONS.map(cond => (
+                    <option value="">{t('selectCondition')}</option>
+                    {translatedConditions.map(cond => (
                       <option key={cond.value} value={cond.value}>{cond.label} - {cond.description}</option>
                     ))}
                   </select>
@@ -152,7 +177,7 @@ const Sell = () => {
               {/* Price */}
               <div>
                 <label htmlFor="price" className="block font-mono text-xs uppercase tracking-wider mb-2">
-                  Price <span className="text-destructive">*</span>
+                  {t('price')} <span className="text-destructive">*</span>
                 </label>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 font-mono text-lg">$</span>
@@ -177,11 +202,11 @@ const Sell = () => {
           <section className="industrial-card p-6">
             <div className="flex items-center justify-between mb-4 pb-2 border-b-2 border-foreground">
               <h2 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                Description
+                {t('description')}
               </h2>
               <Button type="button" variant="ghost" size="sm" onClick={generateDescription}>
                 <Sparkles className="w-4 h-4" />
-                Generate from Title
+                {t('generateFromTitle')}
               </Button>
             </div>
             
@@ -190,19 +215,19 @@ const Sell = () => {
               name="description"
               value={formData.description}
               onChange={handleInputChange}
-              placeholder="Include details about condition, age, and any defects. Honest descriptions build trust."
+              placeholder={t('descriptionPlaceholder')}
               rows={5}
               className="input-industrial resize-none"
             />
             <p className="text-xs text-muted-foreground mt-2">
-              Tip: Be honest about the condition. Buyers appreciate transparency.
+              {t('descriptionTip')}
             </p>
           </section>
 
           {/* Photos Section */}
           <section className="industrial-card p-6">
             <h2 className="font-mono text-xs uppercase tracking-wider text-muted-foreground mb-4 pb-2 border-b-2 border-foreground">
-              Photos
+              {t('photos')}
             </h2>
 
             {/* Upload Area */}
@@ -215,8 +240,8 @@ const Sell = () => {
                 className="hidden"
               />
               <Camera className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-              <p className="font-bold mb-1">Drag & drop photos or click to upload</p>
-              <p className="text-sm text-muted-foreground">PNG, JPG up to 10MB each</p>
+              <p className="font-bold mb-1">{t('dragDropPhotos')}</p>
+              <p className="text-sm text-muted-foreground">{t('photoFormat')}</p>
             </label>
 
             {/* Image Previews */}
@@ -234,7 +259,7 @@ const Sell = () => {
                     </button>
                     {index === 0 && (
                       <span className="absolute bottom-0 left-0 right-0 bg-foreground text-background text-xs font-mono text-center py-0.5">
-                        MAIN
+                        {t('mainPhoto')}
                       </span>
                     )}
                   </div>
@@ -243,14 +268,14 @@ const Sell = () => {
             )}
 
             <p className="text-xs text-muted-foreground mt-4">
-              <strong>Tip:</strong> Good photos sell faster. Use natural lighting and show the item from all angles.
+              <strong>Tip:</strong> {t('photoTip')}
             </p>
           </section>
 
           {/* Location Section */}
           <section className="industrial-card p-6">
             <h2 className="font-mono text-xs uppercase tracking-wider text-muted-foreground mb-4 pb-2 border-b-2 border-foreground">
-              Location
+              {t('location')}
             </h2>
             
             <div className="relative">
@@ -261,12 +286,12 @@ const Sell = () => {
                 name="location"
                 value={formData.location}
                 onChange={handleInputChange}
-                placeholder="City, Neighborhood"
+                placeholder={t('locationPlaceholder')}
                 className="input-industrial pl-12"
               />
             </div>
             <p className="text-xs text-muted-foreground mt-2">
-              This is the general area where buyers can pick up the item.
+              {t('locationTip')}
             </p>
           </section>
 
@@ -280,11 +305,11 @@ const Sell = () => {
               disabled={isSubmitting}
             >
               {isSubmitting ? (
-                <>Processing...</>
+                <>{t('processing')}</>
               ) : (
                 <>
                   <Upload className="w-5 h-5" />
-                  Post Listing
+                  {t('postListing')}
                 </>
               )}
             </Button>
@@ -294,7 +319,7 @@ const Sell = () => {
               size="lg"
               onClick={() => navigate('/')}
             >
-              Cancel
+              {t('cancel')}
             </Button>
           </div>
         </form>
