@@ -2,9 +2,13 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { InventoryCard } from '@/components/marketplace/InventoryCard';
 import { mockUsers, getProductsBySeller } from '@/data/mockData';
 import { format } from 'date-fns';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { 
   User, 
   MapPin, 
@@ -14,13 +18,26 @@ import {
   Trash2, 
   CheckCircle,
   Plus,
-  Package
+  Package,
+  Eye,
+  EyeOff,
+  X,
+  Save,
 } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { toast } from 'sonner';
-import { Product } from '@/types/marketplace';
+import { Product, Condition, ListingStatus } from '@/types/marketplace';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const Profile = () => {
+  const { t } = useLanguage();
+  
   // Mock: assume we're viewing our own profile (user-1)
   const currentUser = mockUsers[0];
   const isOwner = true; // In a real app, compare with logged-in user
@@ -29,9 +46,29 @@ const Profile = () => {
     getProductsBySeller(currentUser.id)
   );
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState<string | null>(null);
+  const [productToEdit, setProductToEdit] = useState<Product | null>(null);
+  
+  // Edit form state
+  const [editForm, setEditForm] = useState<{
+    title: string;
+    description: string;
+    price: number;
+    category: string;
+    condition: Condition;
+    status: ListingStatus;
+  }>({
+    title: '',
+    description: '',
+    price: 0,
+    category: '',
+    condition: 'good',
+    status: 'available',
+  });
 
-  const activeListings = userProducts.filter(p => p.status === 'available' || p.status === 'pending');
+  const activeListings = userProducts.filter(p => (p.status === 'available' || p.status === 'pending') && !p.isHidden);
+  const hiddenListings = userProducts.filter(p => p.isHidden);
   const soldListings = userProducts.filter(p => p.status === 'sold');
 
   const handleMarkAsSold = (productId: string) => {
@@ -40,13 +77,51 @@ const Profile = () => {
         p.id === productId ? { ...p, status: 'sold' as const } : p
       )
     );
-    toast.success('Item marked as sold!');
+    toast.success(t('itemMarkedAsSold'));
+  };
+
+  const handleToggleHide = (productId: string) => {
+    const product = userProducts.find(p => p.id === productId);
+    setUserProducts(prev =>
+      prev.map(p =>
+        p.id === productId ? { ...p, isHidden: !p.isHidden, updatedAt: new Date() } : p
+      )
+    );
+    toast.success(product?.isHidden ? t('productUnhidden') : t('productHidden'));
+  };
+
+  const handleOpenEdit = (product: Product) => {
+    setProductToEdit(product);
+    setEditForm({
+      title: product.title,
+      description: product.description,
+      price: product.price,
+      category: product.category,
+      condition: product.condition,
+      status: product.status,
+    });
+    setEditDialogOpen(true);
+  };
+
+  const handleSaveEdit = () => {
+    if (productToEdit) {
+      setUserProducts(prev =>
+        prev.map(p =>
+          p.id === productToEdit.id
+            ? { ...p, ...editForm, updatedAt: new Date() }
+            : p
+        )
+      );
+      toast.success(t('productUpdated'));
+      setEditDialogOpen(false);
+      setProductToEdit(null);
+    }
   };
 
   const handleDelete = () => {
     if (productToDelete) {
       setUserProducts(prev => prev.filter(p => p.id !== productToDelete));
-      toast.success('Listing deleted');
+      toast.success(t('listingDeleted'));
       setProductToDelete(null);
       setDeleteDialogOpen(false);
     }
@@ -56,6 +131,75 @@ const Profile = () => {
     setProductToDelete(productId);
     setDeleteDialogOpen(true);
   };
+
+  const renderListingRow = (product: Product, showHiddenBadge = false) => (
+    <tr key={product.id} className={`hover:bg-muted/50 ${product.isHidden ? 'opacity-60' : ''}`}>
+      <td className="p-3">
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 border-2 border-foreground overflow-hidden flex-shrink-0 relative">
+            <img src={product.images[0]} alt="" className="w-full h-full object-cover" />
+            {product.isHidden && (
+              <div className="absolute inset-0 bg-foreground/60 flex items-center justify-center">
+                <EyeOff className="w-4 h-4 text-background" />
+              </div>
+            )}
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <Link to={`/product/${product.id}`} className="font-medium hover:text-primary truncate block">
+                {product.title}
+              </Link>
+              {showHiddenBadge && product.isHidden && (
+                <span className="label-tag bg-muted text-muted-foreground text-[10px]">{t('hidden')}</span>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground sm:hidden font-mono">${product.price}</p>
+          </div>
+        </div>
+      </td>
+      <td className="p-3 font-mono font-bold hidden sm:table-cell">${product.price}</td>
+      <td className="p-3 hidden md:table-cell">
+        <span className="label-tag">{product.status.toUpperCase()}</span>
+      </td>
+      <td className="p-3">
+        <div className="flex items-center justify-end gap-2">
+          <Button
+            variant={product.isHidden ? "signal" : "outline"}
+            size="sm"
+            onClick={() => handleToggleHide(product.id)}
+            title={product.isHidden ? t('unhideProduct') : t('hideProduct')}
+          >
+            {product.isHidden ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => handleOpenEdit(product)}
+            title={t('editProduct')}
+          >
+            <Edit className="w-4 h-4" />
+          </Button>
+          {!product.isHidden && (
+            <Button
+              variant="signal"
+              size="sm"
+              onClick={() => handleMarkAsSold(product.id)}
+            >
+              <CheckCircle className="w-4 h-4" />
+              <span className="hidden sm:inline">{t('sold')}</span>
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => openDeleteDialog(product.id)}
+          >
+            <Trash2 className="w-4 h-4" />
+          </Button>
+        </div>
+      </td>
+    </tr>
+  );
 
   return (
     <Layout>
@@ -82,11 +226,11 @@ const Profile = () => {
                 </span>
                 <span className="flex items-center gap-1">
                   <Calendar className="w-4 h-4" />
-                  Member since {format(currentUser.joinedDate, 'MMMM yyyy')}
+                  {t('memberSince')} {format(currentUser.joinedDate, 'MMMM yyyy')}
                 </span>
                 <span className="flex items-center gap-1">
                   <ThumbsUp className="w-4 h-4" />
-                  {currentUser.reputationScore} positive reviews
+                  {currentUser.reputationScore} {t('positiveReviews')}
                 </span>
               </div>
             </div>
@@ -95,31 +239,35 @@ const Profile = () => {
             {isOwner && (
               <Button variant="outline" size="sm">
                 <Edit className="w-4 h-4" />
-                Edit Profile
+                {t('editProfile')}
               </Button>
             )}
           </div>
 
           {/* Stats Summary (Owner Only) */}
           {isOwner && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t-2 border-foreground">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 mt-6 pt-6 border-t-2 border-foreground">
               <div className="text-center p-3 bg-muted border-2 border-foreground">
                 <p className="font-mono text-2xl font-bold">{activeListings.length}</p>
-                <p className="text-xs text-muted-foreground uppercase tracking-wider">Active</p>
+                <p className="text-xs text-muted-foreground uppercase tracking-wider">{t('activeListings')}</p>
+              </div>
+              <div className="text-center p-3 bg-muted border-2 border-foreground">
+                <p className="font-mono text-2xl font-bold">{hiddenListings.length}</p>
+                <p className="text-xs text-muted-foreground uppercase tracking-wider">{t('hiddenProducts')}</p>
               </div>
               <div className="text-center p-3 bg-muted border-2 border-foreground">
                 <p className="font-mono text-2xl font-bold">{soldListings.length}</p>
-                <p className="text-xs text-muted-foreground uppercase tracking-wider">Sold</p>
+                <p className="text-xs text-muted-foreground uppercase tracking-wider">{t('sold')}</p>
               </div>
               <div className="text-center p-3 bg-muted border-2 border-foreground">
                 <p className="font-mono text-2xl font-bold">{userProducts.length}</p>
-                <p className="text-xs text-muted-foreground uppercase tracking-wider">Total</p>
+                <p className="text-xs text-muted-foreground uppercase tracking-wider">{t('total')}</p>
               </div>
               <div className="text-center p-3 bg-muted border-2 border-foreground">
                 <p className="font-mono text-2xl font-bold">
                   ${soldListings.reduce((sum, p) => sum + p.price, 0)}
                 </p>
-                <p className="text-xs text-muted-foreground uppercase tracking-wider">Earned</p>
+                <p className="text-xs text-muted-foreground uppercase tracking-wider">{t('earned')}</p>
               </div>
             </div>
           )}
@@ -133,12 +281,12 @@ const Profile = () => {
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold flex items-center gap-2">
                   <Package className="w-5 h-5" />
-                  Active Listings
+                  {t('activeListingsTitle')}
                 </h2>
                 <Button variant="safety" size="sm" asChild>
                   <Link to="/sell">
                     <Plus className="w-4 h-4" />
-                    New Listing
+                    {t('newListing')}
                   </Link>
                 </Button>
               </div>
@@ -148,74 +296,60 @@ const Profile = () => {
                   <table className="w-full">
                     <thead>
                       <tr className="bg-muted border-b-2 border-foreground">
-                        <th className="text-left p-3 font-mono text-xs uppercase tracking-wider">Item</th>
-                        <th className="text-left p-3 font-mono text-xs uppercase tracking-wider hidden sm:table-cell">Price</th>
-                        <th className="text-left p-3 font-mono text-xs uppercase tracking-wider hidden md:table-cell">Status</th>
-                        <th className="text-right p-3 font-mono text-xs uppercase tracking-wider">Actions</th>
+                        <th className="text-left p-3 font-mono text-xs uppercase tracking-wider">{t('item')}</th>
+                        <th className="text-left p-3 font-mono text-xs uppercase tracking-wider hidden sm:table-cell">{t('price')}</th>
+                        <th className="text-left p-3 font-mono text-xs uppercase tracking-wider hidden md:table-cell">{t('status')}</th>
+                        <th className="text-right p-3 font-mono text-xs uppercase tracking-wider">{t('actions')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y-2 divide-foreground">
-                      {activeListings.map(product => (
-                        <tr key={product.id} className="hover:bg-muted/50">
-                          <td className="p-3">
-                            <div className="flex items-center gap-3">
-                              <div className="w-12 h-12 border-2 border-foreground overflow-hidden flex-shrink-0">
-                                <img src={product.images[0]} alt="" className="w-full h-full object-cover" />
-                              </div>
-                              <div className="min-w-0">
-                                <Link to={`/product/${product.id}`} className="font-medium hover:text-primary truncate block">
-                                  {product.title}
-                                </Link>
-                                <p className="text-xs text-muted-foreground sm:hidden font-mono">${product.price}</p>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="p-3 font-mono font-bold hidden sm:table-cell">${product.price}</td>
-                          <td className="p-3 hidden md:table-cell">
-                            <span className="label-tag">{product.status.toUpperCase()}</span>
-                          </td>
-                          <td className="p-3">
-                            <div className="flex items-center justify-end gap-2">
-                              <Button
-                                variant="signal"
-                                size="sm"
-                                onClick={() => handleMarkAsSold(product.id)}
-                              >
-                                <CheckCircle className="w-4 h-4" />
-                                <span className="hidden sm:inline">Sold</span>
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => openDeleteDialog(product.id)}
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
+                      {activeListings.map(product => renderListingRow(product))}
                     </tbody>
                   </table>
                 </div>
               ) : (
                 <div className="industrial-card p-8 text-center">
                   <Package className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                  <p className="text-muted-foreground mb-4">No active listings</p>
+                  <p className="text-muted-foreground mb-4">{t('noActiveListings')}</p>
                   <Button variant="safety" asChild>
                     <Link to="/sell">
                       <Plus className="w-4 h-4" />
-                      Post Your First Item
+                      {t('postYourFirstItem')}
                     </Link>
                   </Button>
                 </div>
               )}
             </section>
 
+            {/* Hidden Listings */}
+            {hiddenListings.length > 0 && (
+              <section>
+                <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-muted-foreground">
+                  <EyeOff className="w-5 h-5" />
+                  {t('hiddenListingsTitle')}
+                </h2>
+                <div className="industrial-card overflow-hidden">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="bg-muted border-b-2 border-foreground">
+                        <th className="text-left p-3 font-mono text-xs uppercase tracking-wider">{t('item')}</th>
+                        <th className="text-left p-3 font-mono text-xs uppercase tracking-wider hidden sm:table-cell">{t('price')}</th>
+                        <th className="text-left p-3 font-mono text-xs uppercase tracking-wider hidden md:table-cell">{t('status')}</th>
+                        <th className="text-right p-3 font-mono text-xs uppercase tracking-wider">{t('actions')}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y-2 divide-foreground">
+                      {hiddenListings.map(product => renderListingRow(product, true))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+
             {/* Sold Items */}
             {soldListings.length > 0 && (
               <section>
-                <h2 className="text-xl font-bold mb-4 text-muted-foreground">Sold Items</h2>
+                <h2 className="text-xl font-bold mb-4 text-muted-foreground">{t('soldItemsTitle')}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                   {soldListings.map(product => (
                     <InventoryCard key={product.id} product={product} />
@@ -227,7 +361,7 @@ const Profile = () => {
         ) : (
           /* Public View */
           <section>
-            <h2 className="text-xl font-bold mb-4">Listings by {currentUser.name}</h2>
+            <h2 className="text-xl font-bold mb-4">{t('listingsBy')} {currentUser.name}</h2>
             {activeListings.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {activeListings.map(product => (
@@ -236,7 +370,7 @@ const Profile = () => {
               </div>
             ) : (
               <div className="industrial-card p-8 text-center">
-                <p className="text-muted-foreground">This user has no items for sale right now.</p>
+                <p className="text-muted-foreground">{t('noItemsForSale')}</p>
               </div>
             )}
           </section>
@@ -247,17 +381,128 @@ const Profile = () => {
           <Dialog.Portal>
             <Dialog.Overlay className="fixed inset-0 bg-foreground/50 z-50" />
             <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-background border-2 border-foreground p-6 z-50 w-full max-w-md shadow-industrial-lg">
-              <Dialog.Title className="text-xl font-bold mb-2">Delete Listing</Dialog.Title>
+              <Dialog.Title className="text-xl font-bold mb-2">{t('deleteListing')}</Dialog.Title>
               <Dialog.Description className="text-muted-foreground mb-6">
-                Are you sure you want to delete this listing? This action cannot be undone.
+                {t('deleteListingConfirm')}
               </Dialog.Description>
               <div className="flex gap-3 justify-end">
                 <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
-                  Cancel
+                  {t('cancel')}
                 </Button>
                 <Button variant="destructive" onClick={handleDelete}>
                   <Trash2 className="w-4 h-4" />
-                  Delete
+                  {t('delete')}
+                </Button>
+              </div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+
+        {/* Edit Product Dialog */}
+        <Dialog.Root open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+          <Dialog.Portal>
+            <Dialog.Overlay className="fixed inset-0 bg-foreground/50 z-50" />
+            <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-background border-2 border-foreground p-6 z-50 w-full max-w-lg shadow-industrial-lg max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center justify-between mb-4">
+                <Dialog.Title className="text-xl font-bold flex items-center gap-2">
+                  <Edit className="w-5 h-5" />
+                  {t('editProduct')}
+                </Dialog.Title>
+                <Button variant="ghost" size="sm" onClick={() => setEditDialogOpen(false)}>
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+              
+              <div className="space-y-4">
+                <div>
+                  <Label>{t('title')}</Label>
+                  <Input
+                    value={editForm.title}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, title: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <Label>{t('description')}</Label>
+                  <Textarea
+                    value={editForm.description}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, description: e.target.value }))}
+                    rows={3}
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>{t('price')}</Label>
+                    <Input
+                      type="number"
+                      value={editForm.price}
+                      onChange={(e) => setEditForm(prev => ({ ...prev, price: Number(e.target.value) }))}
+                    />
+                  </div>
+                  <div>
+                    <Label>{t('category')}</Label>
+                    <Select
+                      value={editForm.category}
+                      onValueChange={(value) => setEditForm(prev => ({ ...prev, category: value }))}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="electronics">{t('electronics')}</SelectItem>
+                        <SelectItem value="furniture">{t('furniture')}</SelectItem>
+                        <SelectItem value="clothing">{t('clothing')}</SelectItem>
+                        <SelectItem value="books">{t('books')}</SelectItem>
+                        <SelectItem value="sports">{t('sports')}</SelectItem>
+                        <SelectItem value="home">Home</SelectItem>
+                        <SelectItem value="other">{t('other')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>{t('condition')}</Label>
+                    <Select
+                      value={editForm.condition}
+                      onValueChange={(value: Condition) => setEditForm(prev => ({ ...prev, condition: value }))}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="like-new">{t('likeNew')}</SelectItem>
+                        <SelectItem value="good">{t('good')}</SelectItem>
+                        <SelectItem value="fair">{t('fair')}</SelectItem>
+                        <SelectItem value="salvage">{t('salvage')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>{t('status')}</Label>
+                    <Select
+                      value={editForm.status}
+                      onValueChange={(value: ListingStatus) => setEditForm(prev => ({ ...prev, status: value }))}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="available">{t('available')}</SelectItem>
+                        <SelectItem value="pending">{t('pending')}</SelectItem>
+                        <SelectItem value="sold">{t('sold')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="flex gap-3 justify-end mt-6">
+                <Button variant="outline" onClick={() => setEditDialogOpen(false)}>
+                  {t('cancel')}
+                </Button>
+                <Button variant="safety" onClick={handleSaveEdit}>
+                  <Save className="w-4 h-4" />
+                  {t('saveChanges')}
                 </Button>
               </div>
             </Dialog.Content>
