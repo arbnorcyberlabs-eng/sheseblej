@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export const Footer = () => {
+  const { t } = useLanguage();
+
   return (
     <footer className="bg-foreground text-background border-t-4 border-primary">
       <div className="container mx-auto py-12">
@@ -13,34 +16,34 @@ export const Footer = () => {
               </h2>
             </Link>
             <p className="text-sm text-background/70 font-mono">
-              One man's trash is another man's treasure.
+              {t('footerTagline')}
             </p>
           </div>
 
           {/* Quick Links */}
           <div>
             <h3 className="font-mono font-bold uppercase tracking-wider text-sm mb-4 text-primary">
-              Marketplace
+              {t('marketplace')}
             </h3>
             <ul className="space-y-2">
               <li>
                 <Link to="/products" className="text-sm text-background/70 hover:text-background transition-colors">
-                  Browse All Items
+                  {t('browseAllItemsFooter')}
                 </Link>
               </li>
               <li>
                 <Link to="/sell" className="text-sm text-background/70 hover:text-background transition-colors">
-                  Sell an Item
+                  {t('sellAnItem')}
                 </Link>
               </li>
               <li>
                 <Link to="/products?category=Electronics" className="text-sm text-background/70 hover:text-background transition-colors">
-                  Electronics
+                  {t('electronics')}
                 </Link>
               </li>
               <li>
                 <Link to="/products?category=Furniture" className="text-sm text-background/70 hover:text-background transition-colors">
-                  Furniture
+                  {t('furniture')}
                 </Link>
               </li>
             </ul>
@@ -49,27 +52,27 @@ export const Footer = () => {
           {/* Support */}
           <div>
             <h3 className="font-mono font-bold uppercase tracking-wider text-sm mb-4 text-primary">
-              Support
+              {t('support')}
             </h3>
             <ul className="space-y-2">
               <li>
                 <a href="#" className="text-sm text-background/70 hover:text-background transition-colors">
-                  How It Works
+                  {t('howItWorksFooter')}
                 </a>
               </li>
               <li>
                 <a href="#" className="text-sm text-background/70 hover:text-background transition-colors">
-                  Safety Tips
+                  {t('safetyTips')}
                 </a>
               </li>
               <li>
                 <a href="#" className="text-sm text-background/70 hover:text-background transition-colors">
-                  FAQ
+                  {t('faq')}
                 </a>
               </li>
               <li>
                 <a href="#" className="text-sm text-background/70 hover:text-background transition-colors">
-                  Contact Us
+                  {t('contactUs')}
                 </a>
               </li>
             </ul>
@@ -78,22 +81,22 @@ export const Footer = () => {
           {/* Legal */}
           <div>
             <h3 className="font-mono font-bold uppercase tracking-wider text-sm mb-4 text-primary">
-              Legal
+              {t('legal')}
             </h3>
             <ul className="space-y-2">
               <li>
                 <a href="#" className="text-sm text-background/70 hover:text-background transition-colors">
-                  Terms of Service
+                  {t('termsOfService')}
                 </a>
               </li>
               <li>
                 <a href="#" className="text-sm text-background/70 hover:text-background transition-colors">
-                  Privacy Policy
+                  {t('privacyPolicy')}
                 </a>
               </li>
               <li>
                 <a href="#" className="text-sm text-background/70 hover:text-background transition-colors">
-                  Cookie Policy
+                  {t('cookiePolicy')}
                 </a>
               </li>
             </ul>
@@ -104,14 +107,14 @@ export const Footer = () => {
         <div className="mt-12 pt-6 border-t border-background/20">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-xs text-background/50 font-mono">
-              © {new Date().getFullYear()} SECONDHAND. All rights reserved.
+              © {new Date().getFullYear()} SECONDHAND. {t('allRightsReserved')}
             </p>
             <div className="flex items-center gap-4">
               <span className="label-tag bg-foreground border-background/30 text-background text-[10px]">
-                COMMUNITY DRIVEN
+                {t('communityDriven')}
               </span>
               <span className="label-tag bg-foreground border-background/30 text-background text-[10px]">
-                LOCAL FIRST
+                {t('localFirst')}
               </span>
             </div>
           </div>

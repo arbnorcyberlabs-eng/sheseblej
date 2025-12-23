@@ -5,20 +5,23 @@ import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
 import { InventoryCard } from '@/components/marketplace/InventoryCard';
 import { mockProducts } from '@/data/mockData';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 const Home = () => {
+  const { t } = useLanguage();
+  
   // Get featured products (first 4 available items)
   const featuredProducts = mockProducts
     .filter(p => p.status === 'available')
     .slice(0, 4);
 
   const categories = [
-    { name: 'Electronics', count: 234, icon: '📱' },
-    { name: 'Furniture', count: 156, icon: '🪑' },
-    { name: 'Clothing', count: 412, icon: '👕' },
-    { name: 'Books', count: 89, icon: '📚' },
-    { name: 'Sports', count: 67, icon: '⚽' },
-    { name: 'Other', count: 198, icon: '📦' },
+    { name: t('electronics'), key: 'Electronics', count: 234, icon: '📱' },
+    { name: t('furniture'), key: 'Furniture', count: 156, icon: '🪑' },
+    { name: t('clothing'), key: 'Clothing', count: 412, icon: '👕' },
+    { name: t('books'), key: 'Books', count: 89, icon: '📚' },
+    { name: t('sports'), key: 'Sports', count: 67, icon: '⚽' },
+    { name: t('other'), key: 'Other', count: 198, icon: '📦' },
   ];
 
   return (
@@ -50,30 +53,29 @@ const Home = () => {
             <div className="max-w-3xl">
               <div className="inline-block mb-6">
                 <span className="stamp bg-primary text-primary-foreground text-sm">
-                  Local Marketplace
+                  {t('localMarketplace')}
                 </span>
               </div>
               
               <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-6 leading-[1.1]">
-                One man's trash is another man's{' '}
-                <span className="text-primary">treasure</span>
+                {t('heroTitle')}{' '}
+                <span className="text-primary">{t('heroTitleHighlight')}</span>
               </h1>
               
               <p className="text-lg md:text-xl text-background/70 font-mono mb-8 max-w-xl">
-                Buy and sell second-hand items in your local community. 
-                No fees. No shipping. Just neighbors helping neighbors.
+                {t('heroDescription')}
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button variant="safety" size="lg" asChild>
                   <Link to="/products">
-                    Browse Items
+                    {t('browseItems')}
                     <ArrowRight className="w-5 h-5 ml-2" />
                   </Link>
                 </Button>
                 <Button variant="outline" size="lg" className="bg-transparent border-background text-background hover:bg-background hover:text-foreground" asChild>
                   <Link to="/sell">
-                    Start Selling
+                    {t('startSelling')}
                   </Link>
                 </Button>
               </div>
@@ -88,9 +90,9 @@ const Home = () => {
         <section className="py-16 md:py-24 border-b-2 border-foreground">
           <div className="container mx-auto">
             <div className="text-center mb-12">
-              <span className="label-tag mb-4">How It Works</span>
+              <span className="label-tag mb-4">{t('howItWorks')}</span>
               <h2 className="text-3xl md:text-4xl font-bold mt-4">
-                Simple. Local. Sustainable.
+                {t('simpleLocalSustainable')}
               </h2>
             </div>
 
@@ -99,9 +101,9 @@ const Home = () => {
                 <div className="w-16 h-16 mx-auto mb-6 bg-primary/10 border-2 border-foreground flex items-center justify-center">
                   <Package className="w-8 h-8 text-primary" />
                 </div>
-                <h3 className="font-bold text-xl mb-3">List Your Item</h3>
+                <h3 className="font-bold text-xl mb-3">{t('listYourItem')}</h3>
                 <p className="text-muted-foreground font-mono text-sm">
-                  Snap a photo, set a price, and post your listing in under 2 minutes.
+                  {t('listYourItemDesc')}
                 </p>
               </div>
 
@@ -109,9 +111,9 @@ const Home = () => {
                 <div className="w-16 h-16 mx-auto mb-6 bg-secondary/10 border-2 border-foreground flex items-center justify-center">
                   <Users className="w-8 h-8 text-secondary" />
                 </div>
-                <h3 className="font-bold text-xl mb-3">Connect Locally</h3>
+                <h3 className="font-bold text-xl mb-3">{t('connectLocally')}</h3>
                 <p className="text-muted-foreground font-mono text-sm">
-                  Buyers in your area see your listing and reach out directly.
+                  {t('connectLocallyDesc')}
                 </p>
               </div>
 
@@ -119,9 +121,9 @@ const Home = () => {
                 <div className="w-16 h-16 mx-auto mb-6 bg-warning/10 border-2 border-foreground flex items-center justify-center">
                   <MapPin className="w-8 h-8 text-warning" />
                 </div>
-                <h3 className="font-bold text-xl mb-3">Meet & Exchange</h3>
+                <h3 className="font-bold text-xl mb-3">{t('meetAndExchange')}</h3>
                 <p className="text-muted-foreground font-mono text-sm">
-                  Arrange a safe meetup, inspect the item, and complete the sale.
+                  {t('meetAndExchangeDesc')}
                 </p>
               </div>
             </div>
@@ -133,21 +135,21 @@ const Home = () => {
           <div className="container mx-auto">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-4">
               <div>
-                <span className="label-tag mb-4">Categories</span>
+                <span className="label-tag mb-4">{t('categories')}</span>
                 <h2 className="text-3xl md:text-4xl font-bold mt-4">
-                  Find What You Need
+                  {t('findWhatYouNeed')}
                 </h2>
               </div>
               <Link to="/products" className="font-mono text-sm underline hover:text-primary transition-colors">
-                View All Categories →
+                {t('viewAllCategories')}
               </Link>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
               {categories.map((category) => (
                 <Link
-                  key={category.name}
-                  to={`/products?category=${category.name}`}
+                  key={category.key}
+                  to={`/products?category=${category.key}`}
                   className="industrial-card p-6 text-center hover-lift group"
                 >
                   <span className="text-4xl mb-3 block">{category.icon}</span>
@@ -155,7 +157,7 @@ const Home = () => {
                     {category.name}
                   </h3>
                   <p className="text-xs text-muted-foreground font-mono">
-                    {category.count} items
+                    {category.count} {t('items')}
                   </p>
                 </Link>
               ))}
@@ -168,13 +170,13 @@ const Home = () => {
           <div className="container mx-auto">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-4">
               <div>
-                <span className="label-tag mb-4">Featured</span>
+                <span className="label-tag mb-4">{t('featured')}</span>
                 <h2 className="text-3xl md:text-4xl font-bold mt-4">
-                  Fresh Finds Near You
+                  {t('freshFindsNearYou')}
                 </h2>
               </div>
               <Link to="/products" className="font-mono text-sm underline hover:text-primary transition-colors">
-                Browse All Items →
+                {t('browseAllItems')}
               </Link>
             </div>
 
@@ -198,15 +200,13 @@ const Home = () => {
                 </div>
                 <div className="flex-1">
                   <h2 className="text-2xl md:text-3xl font-bold mb-4">
-                    Safety First
+                    {t('safetyFirst')}
                   </h2>
                   <p className="text-muted-foreground font-mono mb-6 max-w-2xl">
-                    We don't handle payments or shipping. All transactions are arranged 
-                    directly between buyers and sellers. Meet in public places, inspect 
-                    items before paying, and trust your instincts.
+                    {t('safetyDescription')}
                   </p>
                   <a href="#" className="font-mono text-sm underline hover:text-primary transition-colors">
-                    Read our Safety Guidelines →
+                    {t('readSafetyGuidelines')}
                   </a>
                 </div>
               </div>
@@ -218,14 +218,14 @@ const Home = () => {
         <section className="py-16 md:py-24 bg-foreground text-background">
           <div className="container mx-auto text-center">
             <h2 className="text-3xl md:text-4xl font-bold mb-6">
-              Ready to declutter?
+              {t('readyToDeclutter')}
             </h2>
             <p className="text-background/70 font-mono mb-8 max-w-lg mx-auto">
-              Turn your unused items into cash. It's free to list and there are no selling fees.
+              {t('ctaDescription')}
             </p>
             <Button variant="safety" size="lg" asChild>
               <Link to="/sell">
-                Post Your First Item
+                {t('postYourFirstItem')}
                 <ArrowRight className="w-5 h-5 ml-2" />
               </Link>
             </Button>
