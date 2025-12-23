@@ -19,6 +19,7 @@ import {
   X,
   AlertTriangle,
   Eye,
+  EyeOff,
   MapPin,
   Calendar,
   ThumbsUp,
@@ -84,9 +85,10 @@ const Admin = () => {
   // Dashboard stats
   const stats = useMemo(() => {
     const totalProducts = products.length;
-    const activeProducts = products.filter(p => p.status === 'available').length;
+    const activeProducts = products.filter(p => p.status === 'available' && !p.isHidden).length;
     const soldProducts = products.filter(p => p.status === 'sold').length;
     const pendingProducts = products.filter(p => p.status === 'pending').length;
+    const hiddenProducts = products.filter(p => p.isHidden).length;
     const totalUsers = users.length;
     const totalRevenue = products.filter(p => p.status === 'sold').reduce((sum, p) => sum + p.price, 0);
     const avgPrice = totalProducts > 0 ? products.reduce((sum, p) => sum + p.price, 0) / totalProducts : 0;
@@ -96,6 +98,7 @@ const Admin = () => {
       activeProducts,
       soldProducts,
       pendingProducts,
+      hiddenProducts,
       totalUsers,
       totalRevenue,
       avgPrice,
@@ -161,6 +164,18 @@ const Admin = () => {
   const openDeleteProductDialog = (product: Product) => {
     setSelectedProduct(product);
     setDeleteProductDialog(true);
+  };
+
+  const handleToggleHideProduct = (productId: string) => {
+    const product = products.find(p => p.id === productId);
+    setProducts(prev =>
+      prev.map(p =>
+        p.id === productId
+          ? { ...p, isHidden: !p.isHidden, updatedAt: new Date() }
+          : p
+      )
+    );
+    toast.success(product?.isHidden ? t('productUnhidden') : t('productHidden'));
   };
 
   // User handlers
@@ -234,7 +249,7 @@ const Admin = () => {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4 mb-8">
           <div className="industrial-card p-4">
             <div className="flex items-center gap-2 text-muted-foreground mb-1">
               <Package className="w-4 h-4" />
@@ -262,6 +277,13 @@ const Admin = () => {
               <span className="text-xs uppercase tracking-wider">{t('pending')}</span>
             </div>
             <p className="font-mono text-2xl font-bold">{stats.pendingProducts}</p>
+          </div>
+          <div className="industrial-card p-4">
+            <div className="flex items-center gap-2 text-muted-foreground mb-1">
+              <EyeOff className="w-4 h-4" />
+              <span className="text-xs uppercase tracking-wider">{t('hiddenProducts')}</span>
+            </div>
+            <p className="font-mono text-2xl font-bold">{stats.hiddenProducts}</p>
           </div>
           <div className="industrial-card p-4">
             <div className="flex items-center gap-2 text-muted-foreground mb-1">
@@ -332,14 +354,24 @@ const Admin = () => {
                   </thead>
                   <tbody className="divide-y-2 divide-foreground">
                     {filteredProducts.map(product => (
-                      <tr key={product.id} className="hover:bg-muted/50">
+                      <tr key={product.id} className={`hover:bg-muted/50 ${product.isHidden ? 'opacity-50' : ''}`}>
                         <td className="p-3">
                           <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 border-2 border-foreground overflow-hidden flex-shrink-0">
+                            <div className="w-12 h-12 border-2 border-foreground overflow-hidden flex-shrink-0 relative">
                               <img src={product.images[0]} alt="" className="w-full h-full object-cover" />
+                              {product.isHidden && (
+                                <div className="absolute inset-0 bg-foreground/60 flex items-center justify-center">
+                                  <EyeOff className="w-4 h-4 text-background" />
+                                </div>
+                              )}
                             </div>
                             <div className="min-w-0">
-                              <p className="font-medium truncate">{product.title}</p>
+                              <div className="flex items-center gap-2">
+                                <p className="font-medium truncate">{product.title}</p>
+                                {product.isHidden && (
+                                  <span className="label-tag bg-muted text-muted-foreground text-[10px]">{t('hidden')}</span>
+                                )}
+                              </div>
                               <p className="text-xs text-muted-foreground font-mono">{product.id}</p>
                             </div>
                           </div>
@@ -365,6 +397,14 @@ const Admin = () => {
                               <Link to={`/product/${product.id}`}>
                                 <Eye className="w-4 h-4" />
                               </Link>
+                            </Button>
+                            <Button 
+                              variant={product.isHidden ? "signal" : "outline"} 
+                              size="sm" 
+                              onClick={() => handleToggleHideProduct(product.id)}
+                              title={product.isHidden ? t('unhideProduct') : t('hideProduct')}
+                            >
+                              {product.isHidden ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                             </Button>
                             <Button variant="outline" size="sm" onClick={() => handleEditProduct(product)}>
                               <Edit className="w-4 h-4" />

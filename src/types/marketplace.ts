@@ -21,6 +21,7 @@ export interface Product {
   subcategory?: string;
   condition: Condition;
   status: ListingStatus;
+  isHidden?: boolean;
   tags: string[];
   location: string;
   sellerId: string;
