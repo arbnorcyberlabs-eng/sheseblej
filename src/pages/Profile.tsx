@@ -23,6 +23,8 @@ import {
   EyeOff,
   X,
   Save,
+  ImagePlus,
+  Star,
 } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { toast } from 'sonner';
@@ -58,6 +60,7 @@ const Profile = () => {
     category: string;
     condition: Condition;
     status: ListingStatus;
+    images: string[];
   }>({
     title: '',
     description: '',
@@ -65,6 +68,7 @@ const Profile = () => {
     category: '',
     condition: 'good',
     status: 'available',
+    images: [],
   });
 
   const activeListings = userProducts.filter(p => (p.status === 'available' || p.status === 'pending') && !p.isHidden);
@@ -99,12 +103,17 @@ const Profile = () => {
       category: product.category,
       condition: product.condition,
       status: product.status,
+      images: [...product.images],
     });
     setEditDialogOpen(true);
   };
 
   const handleSaveEdit = () => {
     if (productToEdit) {
+      if (editForm.images.length === 0) {
+        toast.error(t('atLeastOneImage'));
+        return;
+      }
       setUserProducts(prev =>
         prev.map(p =>
           p.id === productToEdit.id
@@ -116,6 +125,49 @@ const Profile = () => {
       setEditDialogOpen(false);
       setProductToEdit(null);
     }
+  };
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+
+    Array.from(files).forEach(file => {
+      if (file.size > 10 * 1024 * 1024) {
+        toast.error(t('imageTooLarge'));
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const result = event.target?.result as string;
+        setEditForm(prev => ({
+          ...prev,
+          images: [...prev.images, result],
+        }));
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Reset input
+    e.target.value = '';
+  };
+
+  const handleRemoveImage = (index: number) => {
+    setEditForm(prev => ({
+      ...prev,
+      images: prev.images.filter((_, i) => i !== index),
+    }));
+  };
+
+  const handleSetMainImage = (index: number) => {
+    if (index === 0) return;
+    setEditForm(prev => {
+      const newImages = [...prev.images];
+      const [image] = newImages.splice(index, 1);
+      newImages.unshift(image);
+      return { ...prev, images: newImages };
+    });
+    toast.success(t('mainImageSet'));
   };
 
   const handleDelete = () => {
@@ -493,6 +545,66 @@ const Profile = () => {
                       </SelectContent>
                     </Select>
                   </div>
+                </div>
+
+                {/* Image Management Section */}
+                <div>
+                  <Label className="mb-2 block">{t('productImages')}</Label>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                    {editForm.images.map((image, index) => (
+                      <div 
+                        key={index} 
+                        className="relative aspect-square border-2 border-foreground overflow-hidden group"
+                      >
+                        <img 
+                          src={image} 
+                          alt={`Product ${index + 1}`} 
+                          className="w-full h-full object-cover"
+                        />
+                        {index === 0 && (
+                          <div className="absolute top-1 left-1 bg-primary text-primary-foreground px-1.5 py-0.5 text-[10px] font-mono uppercase">
+                            {t('mainPhoto')}
+                          </div>
+                        )}
+                        <div className="absolute inset-0 bg-foreground/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1">
+                          {index !== 0 && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-background hover:text-background hover:bg-background/20 text-xs h-7"
+                              onClick={() => handleSetMainImage(index)}
+                            >
+                              <Star className="w-3 h-3 mr-1" />
+                              {t('setAsMain')}
+                            </Button>
+                          )}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-destructive hover:text-destructive hover:bg-destructive/20 text-xs h-7"
+                            onClick={() => handleRemoveImage(index)}
+                          >
+                            <Trash2 className="w-3 h-3 mr-1" />
+                            {t('removeImage')}
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                    
+                    {/* Add Image Button */}
+                    <label className="aspect-square border-2 border-dashed border-muted-foreground flex flex-col items-center justify-center cursor-pointer hover:border-primary hover:bg-muted/50 transition-colors">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        className="hidden"
+                        onChange={handleImageUpload}
+                      />
+                      <ImagePlus className="w-6 h-6 text-muted-foreground mb-1" />
+                      <span className="text-xs text-muted-foreground">{t('addImages')}</span>
+                    </label>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">{t('photoTip')}</p>
                 </div>
               </div>
               
