@@ -24,6 +24,7 @@ import {
   Calendar,
   ThumbsUp,
   Save,
+  Megaphone,
 } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { toast } from 'sonner';
@@ -238,7 +239,7 @@ const Admin = () => {
     <Layout>
       <div className="container mx-auto py-8">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold flex items-center gap-3">
               <LayoutDashboard className="w-8 h-8" />
@@ -246,6 +247,12 @@ const Admin = () => {
             </h1>
             <p className="text-muted-foreground mt-1">{t('adminDescription')}</p>
           </div>
+          <Button variant="outline" asChild>
+            <Link to="/ads-manager">
+              <Megaphone className="w-4 h-4 mr-2" />
+              {t('adsManager')}
+            </Link>
+          </Button>
         </div>
 
         {/* Stats Cards */}
