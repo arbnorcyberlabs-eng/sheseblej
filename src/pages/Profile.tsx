@@ -27,6 +27,7 @@ import {
   Star,
   Lock,
   UserCog,
+  Camera,
 } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { toast } from 'sonner';
@@ -57,15 +58,20 @@ const Profile = () => {
   
   // User profile state (mutable for demo)
   const [userName, setUserName] = useState(currentUser.name);
+  const [userAvatar, setUserAvatar] = useState(currentUser.avatar || '');
   
   // Edit profile form state
   const [profileForm, setProfileForm] = useState({
     name: '',
+    avatar: '',
     currentPassword: '',
     newPassword: '',
     confirmPassword: '',
   });
   const [passwordError, setPasswordError] = useState('');
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   
   // Edit form state
   const [editForm, setEditForm] = useState<{
@@ -189,12 +195,38 @@ const Profile = () => {
   const handleOpenEditProfile = () => {
     setProfileForm({
       name: userName,
+      avatar: userAvatar,
       currentPassword: '',
       newPassword: '',
       confirmPassword: '',
     });
     setPasswordError('');
+    setShowCurrentPassword(false);
+    setShowNewPassword(false);
+    setShowConfirmPassword(false);
     setEditProfileDialogOpen(true);
+  };
+
+  const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error(t('avatarTooLarge'));
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const result = event.target?.result as string;
+      setProfileForm(prev => ({ ...prev, avatar: result }));
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleRemoveAvatar = () => {
+    setProfileForm(prev => ({ ...prev, avatar: '' }));
   };
 
   const handleSaveProfile = () => {
@@ -223,8 +255,9 @@ const Profile = () => {
       toast.success(t('passwordChanged'));
     }
 
-    // Update name
+    // Update name and avatar
     setUserName(profileForm.name);
+    setUserAvatar(profileForm.avatar);
     toast.success(t('profileUpdated'));
     setEditProfileDialogOpen(false);
   };
@@ -320,8 +353,8 @@ const Profile = () => {
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
             {/* Avatar */}
             <div className="w-20 h-20 bg-muted border-2 border-foreground flex items-center justify-center overflow-hidden flex-shrink-0">
-              {currentUser.avatar ? (
-                <img src={currentUser.avatar} alt={currentUser.name} className="w-full h-full object-cover" />
+              {userAvatar ? (
+                <img src={userAvatar} alt={userName} className="w-full h-full object-cover" />
               ) : (
                 <User className="w-10 h-10 text-muted-foreground" />
               )}
@@ -696,6 +729,39 @@ const Profile = () => {
               </div>
               
               <div className="space-y-6">
+                {/* Avatar Section */}
+                <div className="flex flex-col items-center">
+                  <div className="relative">
+                    <div className="w-24 h-24 bg-muted border-2 border-foreground flex items-center justify-center overflow-hidden">
+                      {profileForm.avatar ? (
+                        <img src={profileForm.avatar} alt="Avatar" className="w-full h-full object-cover" />
+                      ) : (
+                        <User className="w-12 h-12 text-muted-foreground" />
+                      )}
+                    </div>
+                    <label className="absolute -bottom-2 -right-2 w-8 h-8 bg-primary text-primary-foreground border-2 border-foreground flex items-center justify-center cursor-pointer hover:bg-primary/90 transition-colors">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleAvatarUpload}
+                      />
+                      <Camera className="w-4 h-4" />
+                    </label>
+                  </div>
+                  {profileForm.avatar && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="mt-2 text-destructive hover:text-destructive"
+                      onClick={handleRemoveAvatar}
+                    >
+                      <Trash2 className="w-3 h-3 mr-1" />
+                      {t('removeAvatar')}
+                    </Button>
+                  )}
+                </div>
+
                 {/* Personal Information Section */}
                 <div>
                   <h3 className="text-sm font-mono uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-2">
@@ -723,39 +789,75 @@ const Profile = () => {
                   <div className="space-y-3">
                     <div>
                       <Label>{t('currentPassword')}</Label>
-                      <Input
-                        type="password"
-                        value={profileForm.currentPassword}
-                        onChange={(e) => {
-                          setProfileForm(prev => ({ ...prev, currentPassword: e.target.value }));
-                          setPasswordError('');
-                        }}
-                        placeholder="••••••••"
-                      />
+                      <div className="relative">
+                        <Input
+                          type={showCurrentPassword ? 'text' : 'password'}
+                          value={profileForm.currentPassword}
+                          onChange={(e) => {
+                            setProfileForm(prev => ({ ...prev, currentPassword: e.target.value }));
+                            setPasswordError('');
+                          }}
+                          placeholder="••••••••"
+                          className="pr-10"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                          onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                        >
+                          {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </Button>
+                      </div>
                     </div>
                     <div>
                       <Label>{t('newPassword')}</Label>
-                      <Input
-                        type="password"
-                        value={profileForm.newPassword}
-                        onChange={(e) => {
-                          setProfileForm(prev => ({ ...prev, newPassword: e.target.value }));
-                          setPasswordError('');
-                        }}
-                        placeholder="••••••••"
-                      />
+                      <div className="relative">
+                        <Input
+                          type={showNewPassword ? 'text' : 'password'}
+                          value={profileForm.newPassword}
+                          onChange={(e) => {
+                            setProfileForm(prev => ({ ...prev, newPassword: e.target.value }));
+                            setPasswordError('');
+                          }}
+                          placeholder="••••••••"
+                          className="pr-10"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                          onClick={() => setShowNewPassword(!showNewPassword)}
+                        >
+                          {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </Button>
+                      </div>
                     </div>
                     <div>
                       <Label>{t('confirmPassword')}</Label>
-                      <Input
-                        type="password"
-                        value={profileForm.confirmPassword}
-                        onChange={(e) => {
-                          setProfileForm(prev => ({ ...prev, confirmPassword: e.target.value }));
-                          setPasswordError('');
-                        }}
-                        placeholder="••••••••"
-                      />
+                      <div className="relative">
+                        <Input
+                          type={showConfirmPassword ? 'text' : 'password'}
+                          value={profileForm.confirmPassword}
+                          onChange={(e) => {
+                            setProfileForm(prev => ({ ...prev, confirmPassword: e.target.value }));
+                            setPasswordError('');
+                          }}
+                          placeholder="••••••••"
+                          className="pr-10"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        >
+                          {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </Button>
+                      </div>
                     </div>
                     {passwordError && (
                       <p className="text-sm text-destructive">{passwordError}</p>

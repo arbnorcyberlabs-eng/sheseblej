@@ -229,6 +229,8 @@ export const translations = {
     passwordChanged: 'Password changed successfully!',
     profileUpdated: 'Profile updated successfully!',
     leaveBlankPassword: 'Leave blank to keep current password',
+    avatarTooLarge: 'Avatar image is too large (max 5MB)',
+    removeAvatar: 'Remove Avatar',
   },
   sq: {
     // Header
@@ -458,6 +460,8 @@ export const translations = {
     passwordChanged: 'Fjalëkalimi u ndryshua me sukses!',
     profileUpdated: 'Profili u përditësua me sukses!',
     leaveBlankPassword: 'Lini bosh për të mbajtur fjalëkalimin aktual',
+    avatarTooLarge: 'Imazhi i avatarit është shumë i madh (max 5MB)',
+    removeAvatar: 'Hiq Avatarin',
   },
 } as const;
 
