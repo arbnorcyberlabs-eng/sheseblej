@@ -7,6 +7,7 @@ import { InventoryCard } from '@/components/marketplace/InventoryCard';
 import { FiltersSidebar } from '@/components/marketplace/FiltersSidebar';
 import { MobileFiltersDialog } from '@/components/marketplace/MobileFiltersDialog';
 import { EmptyState } from '@/components/marketplace/EmptyState';
+import { AdBanner } from '@/components/marketplace/AdBanner';
 import { mockProducts } from '@/data/mockData';
 import { FilterParams } from '@/types/marketplace';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -120,13 +121,32 @@ const Products = () => {
                 )}
               </div>
 
-              {/* Products Grid */}
+              {/* Products Grid with Inline Ad */}
               {filteredProducts.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {filteredProducts.map((product) => (
-                    <InventoryCard key={product.id} product={product} />
-                  ))}
-                </div>
+                <>
+                  {/* First row of products (first 4) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    {filteredProducts.slice(0, 4).map((product) => (
+                      <InventoryCard key={product.id} product={product} />
+                    ))}
+                  </div>
+
+                  {/* Inline Ad after first row */}
+                  {filteredProducts.length > 4 && (
+                    <div className="my-6">
+                      <AdBanner variant="inline" placementId="products-inline" />
+                    </div>
+                  )}
+
+                  {/* Remaining products */}
+                  {filteredProducts.length > 4 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                      {filteredProducts.slice(4).map((product) => (
+                        <InventoryCard key={product.id} product={product} />
+                      ))}
+                    </div>
+                  )}
+                </>
               ) : (
                 <EmptyState />
               )}

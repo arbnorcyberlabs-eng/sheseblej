@@ -133,7 +133,7 @@ const Home = () => {
 
         {/* Ad Banner - After How It Works */}
         <div className="container mx-auto py-6">
-          <AdBanner variant="horizontal" />
+          <AdBanner variant="horizontal" placementId="home-after-how-it-works" />
         </div>
 
         {/* Categories */}
@@ -192,7 +192,7 @@ const Home = () => {
               ))}
               
               {/* Native Ad Card - Blends with products */}
-              <NativeAdCard className="hidden lg:block" />
+              <NativeAdCard className="hidden lg:block" placementId="home-featured-native" />
               
               {featuredProducts.slice(2, 4).map((product) => (
                 <InventoryCard key={product.id} product={product} />
@@ -201,7 +201,7 @@ const Home = () => {
             
             {/* Mobile/Tablet inline ad */}
             <div className="mt-6 lg:hidden">
-              <AdBanner variant="inline" />
+              <AdBanner variant="inline" placementId="home-featured-native" />
             </div>
           </div>
         </section>
@@ -234,7 +234,7 @@ const Home = () => {
 
         {/* Ad Banner - Before CTA */}
         <div className="container mx-auto py-8 border-b-2 border-foreground">
-          <AdBanner variant="inline" />
+          <AdBanner variant="inline" placementId="home-before-cta" />
         </div>
 
         {/* CTA Section */}

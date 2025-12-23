@@ -1,11 +1,23 @@
 import { ExternalLink } from 'lucide-react';
+import { useAds } from '@/contexts/AdsContext';
 
 interface AdBannerProps {
   variant?: 'horizontal' | 'vertical' | 'inline';
+  placementId?: string;
   className?: string;
 }
 
-export const AdBanner = ({ variant = 'horizontal', className = '' }: AdBannerProps) => {
+export const AdBanner = ({ variant = 'horizontal', placementId, className = '' }: AdBannerProps) => {
+  const { adsEnabled, placements } = useAds();
+  
+  // Check if this specific placement is enabled
+  const placement = placementId ? placements.find(p => p.id === placementId) : null;
+  const isPlacementEnabled = placement ? placement.isEnabled : true;
+  
+  // Don't render if ads are disabled globally or this placement is disabled
+  if (!adsEnabled || !isPlacementEnabled) {
+    return null;
+  }
   if (variant === 'vertical') {
     return (
       <div className={`industrial-card p-4 bg-muted/50 border-dashed ${className}`}>
@@ -69,7 +81,16 @@ export const AdBanner = ({ variant = 'horizontal', className = '' }: AdBannerPro
 };
 
 // Native ad component that blends with product cards
-export const NativeAdCard = ({ className = '' }: { className?: string }) => {
+export const NativeAdCard = ({ className = '', placementId }: { className?: string; placementId?: string }) => {
+  const { adsEnabled, placements } = useAds();
+  
+  const placement = placementId ? placements.find(p => p.id === placementId) : null;
+  const isPlacementEnabled = placement ? placement.isEnabled : true;
+  
+  if (!adsEnabled || !isPlacementEnabled) {
+    return null;
+  }
+
   return (
     <div className={`industrial-card overflow-hidden group relative ${className}`}>
       {/* Sponsored label */}
